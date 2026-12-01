@@ -610,6 +610,7 @@
       object-fit: contain;
       display: block;
       margin: 0 auto;
+      filter: brightness(0) saturate(100%) invert(9%) sepia(99%) saturate(7044%) hue-rotate(243deg) brightness(78%) contrast(116%);
     }
 
     .sig-placeholder {
@@ -1640,7 +1641,7 @@
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         ctx.lineWidth = 2.2;
-        ctx.strokeStyle = "#0f172a";
+        ctx.strokeStyle = "#000099";
 
         if (existingDataUrl) {
           const img = new Image();
