@@ -1,0 +1,2136 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FM 18-1 ใบนำส่งรายงานการประชุมทบทวนของฝ่ายบริหาร</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- html2pdf.js for client-side PDF generation when running standalone or supported -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #eef1f5;
+      --surface: #ffffff;
+      --border: #d0d5dd;
+      --ink: #101828;
+      --muted: #475467;
+      --brand: #1d4ed8;
+      --brand-hover: #1e40af;
+      --brand-soft: #eff6ff;
+      --accent: #0284c7;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --ui-font: 'Tahoma', 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --doc-font: 'Angsana New', 'Cordia New', 'TH SarabunPSK', 'Sarabun', 'Tahoma', serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--ui-font);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Control Bar (Hidden on print/PDF) */
+    .app-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+      padding: 10px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .doc-badge {
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .app-heading {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .app-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #f2f4f7;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      font-family: var(--ui-font);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--brand);
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+    }
+
+    .btn {
+      font-family: var(--ui-font);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #f9fafb;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    /* Admin Panel Bar */
+    .admin-panel {
+      display: none;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .admin-panel.visible {
+      display: block;
+    }
+
+    .admin-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .admin-controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .admin-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .admin-field label {
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .admin-field input {
+      font-family: var(--ui-font);
+      font-size: 13px;
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      width: 155px;
+    }
+
+    .admin-field input:focus {
+      outline: 2px solid var(--brand);
+      border-color: transparent;
+    }
+
+    /* Admin Action Cards & Status Badges */
+    .admin-grid-cards {
+      max-width: 1040px;
+      margin: 12px auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .admin-subcard {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .admin-subcard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .admin-subcard-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .status-pill.connected {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: #bbf7d0;
+    }
+
+    .status-pill.syncing {
+      background: #fef9c3;
+      color: #854d0e;
+      border-color: #fde047;
+    }
+
+    .status-pill.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .share-link-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .share-link-input {
+      flex: 1;
+      font-family: var(--ui-font);
+      font-size: 12px;
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #f8fafc;
+      color: var(--muted);
+      min-width: 0;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    /* Recipient Manager Modal Table */
+    .recipient-manager-list {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .mgr-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .mgr-table th {
+      position: sticky;
+      top: 0;
+      background: #f1f5f9;
+      color: var(--ink);
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      z-index: 2;
+    }
+
+    .mgr-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    .mgr-input {
+      width: 100%;
+      font-family: var(--ui-font);
+      font-size: 13px;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--ink);
+    }
+
+    .mgr-input:focus {
+      outline: 2px solid var(--brand);
+      border-color: transparent;
+    }
+
+    .icon-btn-del {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .icon-btn-del:hover {
+      background: #fee2e2;
+    }
+
+    /* Recipient-Only Locked Mode (?mode=recipient) */
+    body.recipient-locked-mode #modeSwitchContainer,
+    body.recipient-locked-mode #adminPanel {
+      display: none !important;
+    }
+
+    .sync-indicator-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Main Workspace & Responsive Paper Container */
+    .workspace {
+      padding: 20px 12px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .helper-hint {
+      max-width: 210mm;
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      background: var(--brand-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      color: #1e3a8a;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .paper-scroll-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+      padding-bottom: 8px;
+    }
+
+    /* Exact 100% FM 18-1 A4 Document Styling */
+    .a4-sheet {
+      width: 210mm;
+      min-width: 740px;
+      min-height: 297mm;
+      background: #ffffff;
+      color: #000000;
+      padding: 12mm 14mm 14mm 14mm;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+      position: relative;
+      font-family: var(--doc-font);
+    }
+
+    .doc-code-top {
+      text-align: right;
+      font-family: 'Angsana New', 'Times New Roman', 'Sarabun', serif;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.2;
+      margin-bottom: 4px;
+      letter-spacing: 0.2px;
+    }
+
+    .doc-main-title {
+      text-align: center;
+      font-family: var(--doc-font);
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 6px 0;
+      line-height: 1.25;
+    }
+
+    /* Main Form Table matching FM 18-1 100% */
+    .fm-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid #000000;
+      table-layout: fixed;
+      font-family: var(--doc-font);
+      font-size: 16px;
+      color: #000000;
+    }
+
+    .fm-table th,
+    .fm-table td {
+      border: 1px solid #000000;
+      padding: 2px 6px;
+      vertical-align: middle;
+      line-height: 1.22;
+    }
+
+    /* Top Metadata Box inside the table border */
+    .fm-meta-cell {
+      border: 1.5px solid #000000;
+      padding: 6px 8px 8px 8px !important;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .meta-line {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .dotted-val {
+      display: inline-block;
+      min-width: 190px;
+      border-bottom: 1px dotted #000000;
+      text-align: center;
+      padding: 0 8px;
+      line-height: 1.1;
+    }
+
+    /* Table Header Row (#bfbfbf gray shading like the original form) */
+    .fm-table thead th {
+      background-color: #bfbfbf;
+      font-weight: 700;
+      text-align: center;
+      height: 34px;
+      font-size: 16px;
+      border-top: 1.5px solid #000000;
+      border-bottom: 1.5px solid #000000;
+    }
+
+    /* Column Widths exact proportion to FM 18-1 */
+    .col-no { width: 5.5%; }
+    .col-name { width: 25.5%; }
+    .col-pos { width: 30%; }
+    .col-sig { width: 17.5%; }
+    .col-date { width: 11%; }
+    .col-note { width: 10.5%; }
+
+    .fm-table tbody tr {
+      height: 28px;
+    }
+
+    .cell-no {
+      text-align: center;
+      font-size: 15px;
+    }
+
+    .cell-name {
+      padding: 2px 8px !important;
+      cursor: pointer;
+      position: relative;
+      transition: background-color 0.12s ease;
+    }
+
+    .cell-name-grid {
+      display: grid;
+      grid-template-columns: 48% 52%;
+      align-items: center;
+      width: 100%;
+    }
+
+    .person-first {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .person-last {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cell-pos {
+      padding-left: 6px !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cell-sig {
+      text-align: center;
+      padding: 1px 4px !important;
+      cursor: pointer;
+      position: relative;
+      height: 28px;
+    }
+
+    .cell-date {
+      text-align: center;
+      font-size: 14.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cell-note {
+      text-align: center;
+      font-size: 14.5px;
+      cursor: pointer;
+    }
+
+    /* Interactive Row Hover (Screen only, invisible in print/PDF) */
+    .recipient-row:hover .cell-name,
+    .recipient-row:hover .cell-sig,
+    .recipient-row:hover .cell-date,
+    .recipient-row:hover .cell-note {
+      background-color: #f0f7ff;
+    }
+
+    .sig-img {
+      max-height: 25px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .sig-placeholder {
+      font-family: var(--ui-font);
+      font-size: 10.5px;
+      color: #64748b;
+      border: 1px dashed #cbd5e1;
+      border-radius: 3px;
+      padding: 1px 6px;
+      display: inline-block;
+      line-height: 1.2;
+      opacity: 0.75;
+    }
+
+    .recipient-row:hover .sig-placeholder {
+      color: var(--brand);
+      border-color: #93c5fd;
+      background: #ffffff;
+      opacity: 1;
+    }
+
+    /* Bottom Sender Line */
+    .doc-footer {
+      margin-top: 28px;
+      font-size: 16px;
+      font-family: var(--doc-font);
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 2px;
+      border-radius: 4px;
+      transition: background-color 0.15s ease;
+    }
+
+    .doc-footer:hover {
+      background-color: #f0f7ff;
+    }
+
+    .footer-dots-sender {
+      display: inline-block;
+      width: 215px;
+      border-bottom: 1px dotted #000000;
+      text-align: center;
+      padding: 0 6px;
+      min-height: 20px;
+    }
+
+    .footer-dots-date {
+      display: inline-block;
+      width: 135px;
+      border-bottom: 1px dotted #000000;
+      text-align: center;
+      padding: 0 6px;
+      min-height: 20px;
+    }
+
+    /* Clean PDF / Print Export Mode */
+    .a4-sheet.exporting-pdf .sig-placeholder {
+      display: none !important;
+    }
+
+    .a4-sheet.exporting-pdf .recipient-row:hover td,
+    .a4-sheet.exporting-pdf .doc-footer:hover {
+      background: transparent !important;
+    }
+
+    /* Signature Modal Popup */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 500px;
+      border-radius: 12px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.18), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      animation: modalFadeIn 0.16s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .modal-person-meta {
+      margin: 3px 0 0 0;
+      font-size: 13px;
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      line-height: 1;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .modal-close:hover {
+      background: #e2e8f0;
+      color: var(--ink);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+    }
+
+    .canvas-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .clear-pad-btn {
+      font-family: var(--ui-font);
+      font-size: 12px;
+      color: var(--danger);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .clear-pad-btn:hover {
+      background: var(--danger-soft);
+    }
+
+    .sig-pad-container {
+      border: 2px dashed #94a3b8;
+      border-radius: 8px;
+      background: #ffffff;
+      position: relative;
+      height: 180px;
+      width: 100%;
+      touch-action: none;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .sig-pad-container.active-draw {
+      border-color: var(--brand);
+      border-style: solid;
+    }
+
+    .sig-pad-baseline {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 42px;
+      border-bottom: 1px dotted #cbd5e1;
+      pointer-events: none;
+      font-size: 11px;
+      color: #94a3b8;
+      text-align: right;
+      padding-bottom: 2px;
+    }
+
+    #signatureCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .modal-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .form-group input {
+      font-family: var(--ui-font);
+      font-size: 13.5px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--ink);
+    }
+
+    .form-group input:focus {
+      outline: 2px solid var(--brand);
+      border-color: transparent;
+    }
+
+    .modal-error {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--danger);
+      display: none;
+    }
+
+    .modal-error.visible {
+      display: block;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Mobile Responsive Adjustments */
+    @media (max-width: 780px) {
+      .paper-scroll-wrapper {
+        justify-content: flex-start;
+      }
+      .a4-sheet {
+        padding: 8mm 8mm 10mm 8mm;
+      }
+      .modal-form-grid {
+        grid-template-columns: 1fr;
+      }
+      .topbar-inner {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .toolbar-actions {
+        justify-content: space-between;
+      }
+    }
+
+    /* Print Media Query for 100% Exact A4 Output */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .app-topbar,
+      .admin-panel,
+      .helper-hint,
+      .modal-backdrop,
+      .sig-placeholder {
+        display: none !important;
+      }
+      .workspace {
+        padding: 0 !important;
+      }
+      .paper-scroll-wrapper {
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+      .a4-sheet {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        padding: 2mm 4mm !important;
+        box-shadow: none !important;
+      }
+      .fm-table thead th {
+        background-color: #bfbfbf !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body>
+
+  <!-- Top Navigation & Mode Switcher -->
+  <header class="app-topbar">
+    <div class="topbar-inner">
+      <div class="brand-title">
+        <span class="doc-badge">FM 18-1</span>
+        <div>
+          <h1 class="app-heading">ใบนำส่งรายงานการประชุมทบทวนของฝ่ายบริหาร</h1>
+          <p class="app-subtitle">คลิกที่รายชื่อผู้รับเอกสารเพื่อลงลายมือชื่อ (รองรับมือถือ แท็บเล็ต และคอมพิวเตอร์)</p>
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <div class="sync-indicator-bar" id="topSyncStatus" title="สถานะการเชื่อมต่อข้อมูลแบบฟอร์ม">
+          <span class="status-pill connected" id="githubStatusBadge">เชื่อมต่อ Google Sheets ออนไลน์แล้ว</span>
+        </div>
+        <div class="mode-switch" id="modeSwitchContainer" role="tablist" aria-label="โหมดการใช้งาน">
+          <button type="button" class="mode-btn active" id="modeSignBtn" role="tab" aria-selected="true">
+            โหมดผู้รับเอกสาร (ลงชื่อ)
+          </button>
+          <button type="button" class="mode-btn" id="modeAdminBtn" role="tab" aria-selected="false">
+            หน้าแอดมิน (จัดการ / ดาวน์โหลด PDF)
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Admin Panel (Visible when Admin mode is selected) -->
+  <section class="admin-panel" id="adminPanel" aria-label="ตั้งค่าและดาวน์โหลดสำหรับแอดมิน">
+    <div class="admin-inner">
+      <div class="admin-controls-group">
+        <div class="admin-field">
+          <label for="docDateInput">วันที่เอกสาร:</label>
+          <input type="text" id="docDateInput" value="29 สิงหาคม 2569">
+        </div>
+        <div class="admin-field">
+          <label for="meetingNoInput">ครั้งที่ประชุม:</label>
+          <input type="text" id="meetingNoInput" value="1/69" style="width: 85px;">
+        </div>
+        <div class="admin-field">
+          <label for="senderNameInput">ผู้นำส่ง:</label>
+          <input type="text" id="senderNameInput" placeholder="ระบุชื่อผู้นำส่ง">
+        </div>
+        <div class="admin-field">
+          <label for="senderDateInput">วันที่นำส่ง:</label>
+          <input type="text" id="senderDateInput" placeholder="วว/ดด/ปป">
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <button type="button" class="btn btn-danger" id="clearAllSignaturesBtn">
+          ล้างลายเซ็นทั้งหมด
+        </button>
+        <button type="button" class="btn btn-secondary" id="printDocBtn">
+          พิมพ์ / บันทึกเป็น PDF
+        </button>
+        <button type="button" class="btn btn-primary" id="downloadPdfBtn">
+          ดาวน์โหลดไฟล์ PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Admin Extended Controls: 1. Edit Recipients, 2. Recipient-Only Link, 3. Google Sheets Shared Sync -->
+    <div class="admin-grid-cards">
+      <!-- Card 1: Manage Recipients for Next Meeting -->
+      <div class="admin-subcard">
+        <div class="admin-subcard-header">
+          <h3 class="admin-subcard-title">รายชื่อผู้รับเอกสาร (สำหรับการประชุมครั้งถัดไป)</h3>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+          <span style="font-size: 12px; color: var(--muted);">แก้ไขชื่อ-นามสกุล ตำแหน่ง เพิ่มหรือลบรายชื่อในตาราง</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="openManageRecipientsBtn">
+            แก้ไขรายชื่อผู้รับเอกสาร
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 2: Recipient-Only Link (Hides Admin Mode) -->
+      <div class="admin-subcard">
+        <div class="admin-subcard-header">
+          <h3 class="admin-subcard-title">ลิงก์สำหรับส่งให้ผู้รับเอกสาร (ซ่อนหน้าแอดมิน)</h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="previewRecipientViewBtn" title="ทดสอบมุมมองผู้รับเอกสาร">
+            ดูมุมมองผู้รับเอกสาร
+          </button>
+        </div>
+        <div class="share-link-box">
+          <input type="text" class="share-link-input" id="recipientShareLinkInput" readonly aria-label="ลิงก์โหมดผู้รับเอกสาร">
+          <button type="button" class="btn btn-primary btn-sm" id="copyRecipientLinkBtn">
+            คัดลอกลิงก์
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 3: Google Sheets Multi-User Sync Connection -->
+      <div class="admin-subcard">
+        <div class="admin-subcard-header">
+          <h3 class="admin-subcard-title">ระบบซิงค์ข้อมูลรวมฉบับเดียว (Google Sheets Web App)</h3>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+          <span style="font-size: 12px; color: var(--muted);" id="githubConfigSummary">เชื่อมต่อแล้ว — ลายเซ็นของทุกคนจะแสดงบนเอกสารฉบับเดียวกันทันที</span>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="syncNowBtn">
+              ดึงข้อมูลล่าสุด
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="openGithubConfigBtn">
+              ตั้งค่าลิงก์เชื่อมต่อ
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Document Workspace -->
+  <main class="workspace">
+    <div class="helper-hint">
+      <span><strong>คำแนะนำ:</strong> คลิกที่ <strong>ชื่อผู้รับเอกสาร</strong> หรือช่อง <strong>ลายเซ็นต์</strong> ในตารางเพื่อเปิดหน้าต่างเซ็นชื่อ</span>
+      <span id="mobileScrollHint" style="font-size: 12px; color: #3b82f6;">เลื่อนซ้าย-ขวาเพื่อดูเอกสารขนาดจริง</span>
+    </div>
+
+    <div class="paper-scroll-wrapper">
+      <!-- Exact 100% FM 18-1 Document Layout -->
+      <article class="a4-sheet" id="fmDocumentSheet">
+        <div class="doc-code-top">FM 18-1 &nbsp;REV. 2 &nbsp;9/5/59</div>
+        <h2 class="doc-main-title">ใบนำส่งรายงานการประชุมทบทวนของฝ่ายบริหาร</h2>
+
+        <table class="fm-table" aria-label="ตารางรายชื่อผู้รับเอกสาร FM 18-1">
+          <colgroup>
+            <col class="col-no">
+            <col class="col-name">
+            <col class="col-pos">
+            <col class="col-sig">
+            <col class="col-date">
+            <col class="col-note">
+          </colgroup>
+          <thead>
+            <tr>
+              <td colspan="6" class="fm-meta-cell">
+                <span class="meta-line">
+                  วันที่ <span class="dotted-val" id="displayDocDate">29 สิงหาคม 2569</span>
+                </span>
+                <span class="meta-line">
+                  รายงานการประชุมครั้งที่ : <span class="dotted-val" id="displayMeetingNo" style="min-width: 155px;">1/69</span>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <th>ลำดับ</th>
+              <th colspan="2">ผู้รับเอกสาร</th>
+              <th>ลายเซ็นต์</th>
+              <th>วันที่</th>
+              <th>หมายเหตุ</th>
+            </tr>
+          </thead>
+          <tbody id="recipientTableBody">
+            <!-- Populated by JavaScript from exact FM 18-1 recipient list -->
+          </tbody>
+        </table>
+
+        <div class="doc-footer" id="docFooterTrigger" title="คลิกเพื่อระบุชื่อผู้นำส่งและวันที่">
+          <span>ผู้นำส่ง</span>
+          <span class="footer-dots-sender" id="displaySenderName"></span>
+          <span>วันที่</span>
+          <span class="footer-dots-date" id="displaySenderDate"></span>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Signature Popup Modal -->
+  <div class="modal-backdrop" id="signatureModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="modalTitle">ลงลายมือชื่อผู้รับเอกสาร</h3>
+          <p class="modal-person-meta" id="modalPersonInfo"></p>
+        </div>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="canvas-label-row">
+          <span>วาดลายเซ็นของคุณในกรอบด้านล่าง (ใช้นิ้วหรือเมาส์)</span>
+          <button type="button" class="clear-pad-btn" id="clearCanvasBtn">ล้างกระดานเซ็นชื่อ</button>
+        </div>
+
+        <div class="sig-pad-container" id="sigPadContainer">
+          <div class="sig-pad-baseline">แนวเส้นลายมือชื่อ</div>
+          <canvas id="signatureCanvas"></canvas>
+        </div>
+        <div class="modal-error" id="sigErrorMsg">กรุณาลงลายมือชื่อก่อนกดบันทึก</div>
+
+        <div class="modal-form-grid">
+          <div class="form-group">
+            <label for="sigDateInput">วันที่รับเอกสาร</label>
+            <input type="text" id="sigDateInput" placeholder="เช่น 29/08/69">
+          </div>
+          <div class="form-group">
+            <label for="sigNoteInput">หมายเหตุ (ถ้ามี)</label>
+            <input type="text" id="sigNoteInput" placeholder="ระบุหมายเหตุ (ถ้ามี)">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" id="removeExistingSigBtn" style="display: none;">
+          ลบลายเซ็นรายการนี้
+        </button>
+        <div class="modal-footer-right" style="margin-left: auto;">
+          <button type="button" class="btn btn-secondary" id="cancelModalBtn">ยกเลิก</button>
+          <button type="button" class="btn btn-primary" id="saveSignatureBtn">บันทึกลายเซ็น</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sender Popup Modal (when clicking footer) -->
+  <div class="modal-backdrop" id="senderModal" role="dialog" aria-modal="true" aria-labelledby="senderModalTitle">
+    <div class="modal-card" style="max-width: 420px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="senderModalTitle">ข้อมูลผู้นำส่งเอกสาร</h3>
+          <p class="modal-person-meta">ส่วนท้ายใบนำส่งรายงานการประชุม (FM 18-1)</p>
+        </div>
+        <button type="button" class="modal-close" id="closeSenderModalBtn" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label for="modalSenderName">ชื่อผู้นำส่ง</label>
+          <input type="text" id="modalSenderName" placeholder="ระบุชื่อผู้นำส่ง">
+        </div>
+        <div class="form-group">
+          <label for="modalSenderDate">วันที่นำส่ง</label>
+          <input type="text" id="modalSenderDate" placeholder="เช่น 29/08/69">
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary" id="cancelSenderModalBtn">ยกเลิก</button>
+        <button type="button" class="btn btn-primary" id="saveSenderModalBtn">บันทึกข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal for Clearing All Signatures -->
+  <div class="modal-backdrop" id="confirmClearModal" role="dialog" aria-modal="true" aria-labelledby="confirmClearTitle">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="confirmClearTitle">ยืนยันการล้างลายเซ็นทั้งหมด</h3>
+        <button type="button" class="modal-close" id="closeConfirmClearBtn" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin: 0; font-size: 14px; color: var(--ink);" id="confirmClearBodyText">
+          คุณต้องการลบลายเซ็น วันที่ และหมายเหตุของผู้รับเอกสารทั้งหมดใช่หรือไม่?
+        </p>
+      </div>
+      <div class="modal-footer" style="justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary" id="cancelConfirmClearBtn">ยกเลิก</button>
+        <button type="button" class="btn btn-danger" id="confirmClearAllBtn">ยืนยันล้างข้อมูลทั้งหมด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recipient List Editor Modal (for Next Meeting) -->
+  <div class="modal-backdrop" id="manageRecipientsModal" role="dialog" aria-modal="true" aria-labelledby="manageRecipientsTitle">
+    <div class="modal-card" style="max-width: 760px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="manageRecipientsTitle">แก้ไขรายชื่อผู้รับเอกสาร (สำหรับการประชุมครั้งถัดไป)</h3>
+          <p class="modal-person-meta">สามารถแก้ไขชื่อ นามสกุล ตำแหน่ง เพิ่มแถวใหม่ หรือลบรายชื่อ และบันทึกเพื่อใช้ในการประชุมได้ทันที</p>
+        </div>
+        <button type="button" class="modal-close" id="closeManageRecipientsBtn" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="addRecipientRowBtn">+ เพิ่มผู้รับเอกสาร</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="resetDefaultRecipientsBtn">คืนค่ารายชื่อต้นฉบับ (26 ท่าน)</button>
+        </div>
+        <div class="recipient-manager-list">
+          <table class="mgr-table" aria-label="ตารางจัดการรายชื่อผู้รับเอกสาร">
+            <thead>
+              <tr>
+                <th style="width: 55px; text-align: center;">ลำดับ</th>
+                <th style="width: 24%;">ชื่อ (พร้อมคำนำหน้า)</th>
+                <th style="width: 24%;">นามสกุล</th>
+                <th>ตำแหน่ง</th>
+                <th style="width: 65px; text-align: center;">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="manageRecipientsTbody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink); cursor: pointer;">
+          <input type="checkbox" id="clearSigsOnSaveRecipients">
+          ล้างลายเซ็นเดิมทั้งหมดเพื่อเริ่มการประชุมครั้งใหม่
+        </label>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-secondary" id="cancelManageRecipientsBtn">ยกเลิก</button>
+          <button type="button" class="btn btn-primary" id="saveManageRecipientsBtn">บันทึกรายชื่อผู้รับเอกสาร</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Shared Sync Configuration Modal (Google Apps Script Web App) -->
+  <div class="modal-backdrop" id="githubConfigModal" role="dialog" aria-modal="true" aria-labelledby="githubConfigTitle">
+    <div class="modal-card" style="max-width: 540px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="githubConfigTitle">ตั้งค่าลิงก์เชื่อมต่อ Google Sheets (ลงชื่อแบบฟอร์มเดียวกันทุกคน)</h3>
+          <p class="modal-person-meta">เก็บข้อมูลรายชื่อและลายเซ็นไว้บน Google Sheets Web App เพื่อให้ผู้รับเอกสารทุกคนเปิดลิงก์และเซ็นชื่อในเอกสารฉบับเดียวกันแบบออนไลน์</p>
+        </div>
+        <button type="button" class="modal-close" id="closeGithubConfigBtn" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label for="gasUrlInput">Google Apps Script Web App URL (<code>.../exec</code>)</label>
+          <input type="url" id="gasUrlInput" value="https://script.google.com/macros/s/AKfycbyGxc_N8epoZbkpKWc1M0oVGUcChymMk3IcHO-xNGmlBqf3dbD2e-N0VDUCkj5t2vhZ/exec" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <p style="margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45;">
+          ระบบได้ผูก URL Web App ของคุณไว้เป็นค่าเริ่มต้นเรียบร้อยแล้ว เมื่อผู้รับเอกสารคนใดกดบันทึกลายเซ็น ลายเซ็นจะถูกซิงค์และปรากฏบนเอกสารฉบับเดียวกันทันที และลิงก์สำหรับผู้รับเอกสาร (<code>?mode=recipient</code>) จะซ่อนหน้าแอดมินโดยอัตโนมัติ
+        </p>
+        <div class="modal-error" id="ghConfigStatusMsg"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" id="resetDefaultGasUrlBtn">ใช้ลิงก์เริ่มต้นที่ตั้งไว้</button>
+        <div class="modal-footer-right" style="margin-left: auto;">
+          <button type="button" class="btn btn-secondary" id="cancelGithubConfigBtn">ปิด</button>
+          <button type="button" class="btn btn-primary" id="saveGithubConfigBtn">บันทึกและซิงค์ข้อมูลทันที</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // Exact 26 recipients from uploaded file: FM18-1 ใบนำส่งรายงานการประชุมทบทวนของฝ่ายบริหาร.pdf
+      const INITIAL_RECIPIENTS = [
+        { id: 1,  firstName: "คุณประเทพ",    lastName: "หล้าสมหวัง",     position: "ตำแหน่ง ผอ. ฝ่ายผลิต อาวุโส / QMR" },
+        { id: 2,  firstName: "คุณธวัชชัย",    lastName: "ธุระพันธ์",       position: "ตำแหน่ง ผอ. ฝ่ายผลิต" },
+        { id: 3,  firstName: "คุณคำจันทร์",   lastName: "อยู่คง",          position: "ตำแหน่ง ผฝ. ฝ่ายผลิต" },
+        { id: 4,  firstName: "คุณพิพิธชัย",   lastName: "วัฒนพงศ์ศิริ",    position: "ตำแหน่ง ผฝ. ฝ่ายผลิต" },
+        { id: 5,  firstName: "คุณอนิศร",     lastName: "คำอาจ",          position: "ตำแหน่ง ผร. ขอนแก่น" },
+        { id: 6,  firstName: "คุณพิศาล",     lastName: "อยู่เกตุ",         position: "ตำแหน่ง ผร. หาดใหญ่" },
+        { id: 7,  firstName: "คุณประเสริฐ",   lastName: "นิยมสมบูรณ์",     position: "ตำแหน่ง ผส. ผลิต FRP" },
+        { id: 8,  firstName: "คุณศิวดล",     lastName: "อินทร์นอก",      position: "ตำแหน่ง ผส. ผลิต Injection,Recycle" },
+        { id: 9,  firstName: "คุณวีรยุทธ",    lastName: "คล่องแคล่ว",     position: "ตำแหน่ง ผส. ผลิต BLOW" },
+        { id: 10, firstName: "คุณธนาวุฒิ",    lastName: "เรืองศรี",        position: "ตำแหน่ง ผส. ผลิต PE" },
+        { id: 11, firstName: "คุณวรินทร",    lastName: "วงค์ชู",          position: "ตำแหน่ง ผส. ส่วนควบคุมคุณภาพ" },
+        { id: 12, firstName: "คุณสุรเดช",     lastName: "มีทิพย์",         position: "ตำแหน่ง รักษาการผู้จัดการ" },
+        { id: 13, firstName: "คุณพิชามญชุ์",  lastName: "คำไข",           position: "ตำแหน่ง ผส.วางแผน" },
+        { id: 14, firstName: "คุณจรูญ",      lastName: "พุ่มอ่ำ",          position: "ตำแหน่ง ผส. ส่วนบุคคลและธุรการโรงงาน" },
+        { id: 15, firstName: "คุณไพสิทธิ์",   lastName: "เตชะเลิศมงคล",   position: "ตำแหน่ง ผส. ส่วนสารสนเทศ" },
+        { id: 16, firstName: "คุณมณเฑียร",   lastName: "บุญมาสุวราญ",    position: "ตำแหน่ง ผส. คลังวัตถุดิบ" },
+        { id: 17, firstName: "คุณจุรีภรณ์",   lastName: "แสงศิลา",        position: "ตำแหน่ง ผส. คลังสินค้าสำเร็จรูป" },
+        { id: 18, firstName: "คุณจิรรัตน์",   lastName: "แก้วงาม",        position: "ตำแหน่ง ผส. R&D" },
+        { id: 19, firstName: "คุณบุณญานุช",  lastName: "เจริญโชควาสนา",  position: "ตำแหน่ง ผส. จัดซื้อ" },
+        { id: 20, firstName: "คุณณรงค์ฤทธิ์", lastName: "มีฮิ่น",           position: "ตำแหน่ง ผส. Service Solution" },
+        { id: 21, firstName: "คุณวีระ",      lastName: "เคียนพรหมราช",   position: "ตำแหน่ง ผผ. Safety" },
+        { id: 22, firstName: "คุณฉัตรทอง",   lastName: "ตุ๊สังข์",          position: "ตำแหน่ง ผผ. Service Solution" },
+        { id: 23, firstName: "นายธีระศักดิ์",  lastName: "บ้านเป้า",        position: "ตำแหน่ง รักษาการผู้จัดการโรงงานลำพูน" },
+        { id: 24, firstName: "นายชาญวิทย์",  lastName: "พุ่มรอด",         position: "ตำแหน่ง Process Engineer" },
+        { id: 25, firstName: "คุณสัณห์สมร",  lastName: "ต้อสอ",          position: "ตำแหน่ง จนท. TQM/ISO" },
+        { id: 26, firstName: "คุณพัชราพร",   lastName: "อรุณไพจิตร",     position: "ตำแหน่ง ผส. TQM , เลขาที่ประชุม" }
+      ];
+
+      const STORAGE_KEY = "fm18_1_signature_state_v1";
+      const GAS_CONFIG_KEY = "fm18_1_gas_sync_config_v1";
+      const DEFAULT_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyGxc_N8epoZbkpKWc1M0oVGUcChymMk3IcHO-xNGmlBqf3dbD2e-N0VDUCkj5t2vhZ/exec";
+
+      function cloneRecipients(list) {
+        return list.map((item, idx) => ({
+          id: idx + 1,
+          firstName: String(item.firstName || ""),
+          lastName: String(item.lastName || ""),
+          position: String(item.position || "")
+        }));
+      }
+
+      let appState = {
+        docDate: "29 สิงหาคม 2569",
+        meetingNo: "1/69",
+        senderName: "",
+        senderDate: "",
+        recipients: cloneRecipients(INITIAL_RECIPIENTS),
+        records: {} // id -> { signatureDataUrl, date, note }
+      };
+
+      let cloudConfig = {
+        webAppUrl: DEFAULT_GAS_WEBAPP_URL
+      };
+
+      let syncPollTimer = null;
+
+      // Best-effort local storage load
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === "object") {
+            appState = Object.assign(appState, parsed);
+            if (!Array.isArray(appState.recipients) || appState.recipients.length === 0) {
+              appState.recipients = cloneRecipients(INITIAL_RECIPIENTS);
+            }
+          }
+        }
+        const savedCloud = localStorage.getItem(GAS_CONFIG_KEY);
+        if (savedCloud) {
+          const parsedCloud = JSON.parse(savedCloud);
+          if (parsedCloud && parsedCloud.webAppUrl) {
+            cloudConfig.webAppUrl = parsedCloud.webAppUrl;
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors in sandboxed context
+      }
+
+      // Check URL query parameters for ?mode=recipient
+      const urlParams = new URLSearchParams(window.location.search);
+      const isRecipientUrlMode = urlParams.get("mode") === "recipient";
+
+      if (isRecipientUrlMode) {
+        document.body.classList.add("recipient-locked-mode");
+      }
+
+      function persistState(skipRemotePush, pushPayloadOverride) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {
+          // Ignore storage errors in sandboxed context
+        }
+        if (!skipRemotePush && isCloudConfigured()) {
+          pushStateToCloud(pushPayloadOverride || null);
+        }
+      }
+
+      function persistCloudConfig() {
+        try {
+          localStorage.setItem(GAS_CONFIG_KEY, JSON.stringify(cloudConfig));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function isCloudConfigured() {
+        return Boolean(cloudConfig.webAppUrl && cloudConfig.webAppUrl.startsWith("https://script.google.com/"));
+      }
+
+      function buildRecipientShareLink() {
+        const baseUrl = window.location.href.split("?")[0].split("#")[0];
+        return `${baseUrl}?mode=recipient`;
+      }
+
+      function updateShareLinkAndCloudUi() {
+        const shareInput = document.getElementById("recipientShareLinkInput");
+        if (shareInput) {
+          shareInput.value = buildRecipientShareLink();
+        }
+
+        const badge = document.getElementById("githubStatusBadge");
+        const summary = document.getElementById("githubConfigSummary");
+        const syncNowBtn = document.getElementById("syncNowBtn");
+
+        if (isCloudConfigured()) {
+          badge.textContent = "เชื่อมต่อ Google Sheets ออนไลน์แล้ว";
+          badge.className = "status-pill connected";
+          if (summary) summary.textContent = "เชื่อมต่อแล้ว — ลายเซ็นของทุกคนจะแสดงบนเอกสารฉบับเดียวกันทันที";
+          if (syncNowBtn) syncNowBtn.style.display = "inline-flex";
+        } else {
+          badge.textContent = "โหมดเครื่องนี้ (ยังไม่ได้ตั้งค่าลิงก์)";
+          badge.className = "status-pill";
+          if (summary) summary.textContent = "ยังไม่ได้ตั้งค่า URL สำหรับซิงค์ข้อมูล";
+          if (syncNowBtn) syncNowBtn.style.display = "none";
+        }
+      }
+
+      async function pullStateFromCloud(silent) {
+        if (!isCloudConfigured()) return false;
+        const badge = document.getElementById("githubStatusBadge");
+        if (!silent && badge) {
+          badge.textContent = "กำลังดึงข้อมูลลายเซ็นล่าสุด...";
+          badge.className = "status-pill syncing";
+        }
+
+        try {
+          const sep = cloudConfig.webAppUrl.includes("?") ? "&" : "?";
+          const res = await fetch(`${cloudConfig.webAppUrl}${sep}t=${Date.now()}`, {
+            method: "GET",
+            redirect: "follow"
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const remoteState = await res.json();
+          if (remoteState && typeof remoteState === "object") {
+            const actualState = remoteState.state && typeof remoteState.state === "object"
+              ? remoteState.state
+              : remoteState;
+            applyRemoteState(actualState);
+          }
+          updateShareLinkAndCloudUi();
+          return true;
+        } catch (err) {
+          if (!silent && badge) {
+            badge.textContent = "กำลังรอการตอบกลับจาก Google Sheets";
+            badge.className = "status-pill syncing";
+          }
+          return false;
+        }
+      }
+
+      function applyRemoteState(remoteState) {
+        if (!remoteState || typeof remoteState !== "object") return;
+        const hasRemoteContent = Boolean(
+          remoteState.docDate ||
+          remoteState.meetingNo ||
+          (Array.isArray(remoteState.recipients) && remoteState.recipients.length > 0) ||
+          (remoteState.records && Object.keys(remoteState.records).length > 0) ||
+          remoteState.clearedAt
+        );
+        if (!hasRemoteContent) return;
+
+        if (remoteState.docDate !== undefined) appState.docDate = remoteState.docDate;
+        if (remoteState.meetingNo !== undefined) appState.meetingNo = remoteState.meetingNo;
+        if (remoteState.senderName !== undefined) appState.senderName = remoteState.senderName;
+        if (remoteState.senderDate !== undefined) appState.senderDate = remoteState.senderDate;
+        if (Array.isArray(remoteState.recipients) && remoteState.recipients.length > 0) {
+          appState.recipients = cloneRecipients(remoteState.recipients);
+        }
+        if (remoteState.records && typeof remoteState.records === "object") {
+          if (Object.keys(remoteState.records).length === 0 && remoteState.clearedAt) {
+            appState.records = {};
+          } else {
+            appState.records = Object.assign({}, remoteState.records);
+          }
+        }
+        persistState(true);
+        renderDocument();
+      }
+
+      async function pushStateToCloud(customPayload) {
+        if (!isCloudConfigured()) return false;
+        const badge = document.getElementById("githubStatusBadge");
+        if (badge) {
+          badge.textContent = "กำลังบันทึกลายเซ็นออนไลน์...";
+          badge.className = "status-pill syncing";
+        }
+
+        const bodyPayload = customPayload || {
+          docDate: appState.docDate,
+          meetingNo: appState.meetingNo,
+          senderName: appState.senderName,
+          senderDate: appState.senderDate,
+          recipients: appState.recipients,
+          records: appState.records
+        };
+
+        try {
+          // Use text/plain to avoid CORS preflight rejection on Google Apps Script Web Apps
+          const res = await fetch(cloudConfig.webAppUrl, {
+            method: "POST",
+            redirect: "follow",
+            headers: {
+              "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify(bodyPayload)
+          });
+          if (res.ok) {
+            try {
+              const data = await res.json();
+              if (data && data.state) {
+                applyRemoteState(data.state);
+              }
+            } catch (e) {}
+          }
+          updateShareLinkAndCloudUi();
+          return true;
+        } catch (err) {
+          if (badge) {
+            badge.textContent = "บันทึกในเครื่องแล้ว (รอซิงค์ออนไลน์)";
+            badge.className = "status-pill syncing";
+          }
+          return false;
+        }
+      }
+
+      function startCloudAutoSync() {
+        if (syncPollTimer) clearInterval(syncPollTimer);
+        if (isCloudConfigured()) {
+          pullStateFromCloud(true);
+          syncPollTimer = setInterval(() => {
+            if (!signatureModal.classList.contains("open")) {
+              pullStateFromCloud(true);
+            }
+          }, 10000);
+        }
+      }
+
+      function getDefaultShortThaiDate() {
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const buddhistYearShort = String((now.getFullYear() + 543) % 100).padStart(2, "0");
+        return `${dd}/${mm}/${buddhistYearShort}`;
+      }
+
+      // DOM Elements
+      const tbody = document.getElementById("recipientTableBody");
+      const displayDocDate = document.getElementById("displayDocDate");
+      const displayMeetingNo = document.getElementById("displayMeetingNo");
+      const displaySenderName = document.getElementById("displaySenderName");
+      const displaySenderDate = document.getElementById("displaySenderDate");
+
+      const docDateInput = document.getElementById("docDateInput");
+      const meetingNoInput = document.getElementById("meetingNoInput");
+      const senderNameInput = document.getElementById("senderNameInput");
+      const senderDateInput = document.getElementById("senderDateInput");
+
+      const modeSignBtn = document.getElementById("modeSignBtn");
+      const modeAdminBtn = document.getElementById("modeAdminBtn");
+      const adminPanel = document.getElementById("adminPanel");
+
+      // Signature Modal Elements
+      const signatureModal = document.getElementById("signatureModal");
+      const modalPersonInfo = document.getElementById("modalPersonInfo");
+      const signatureCanvas = document.getElementById("signatureCanvas");
+      const sigPadContainer = document.getElementById("sigPadContainer");
+      const sigDateInput = document.getElementById("sigDateInput");
+      const sigNoteInput = document.getElementById("sigNoteInput");
+      const sigErrorMsg = document.getElementById("sigErrorMsg");
+      const removeExistingSigBtn = document.getElementById("removeExistingSigBtn");
+
+      let activeRecipientId = null;
+      let isDrawing = false;
+      let hasDrawnStroke = false;
+      let ctx = null;
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function getRecipientsList() {
+        if (!Array.isArray(appState.recipients) || appState.recipients.length === 0) {
+          appState.recipients = cloneRecipients(INITIAL_RECIPIENTS);
+        }
+        return appState.recipients;
+      }
+
+      function renderDocument() {
+        displayDocDate.textContent = appState.docDate || "";
+        displayMeetingNo.textContent = appState.meetingNo || "";
+        displaySenderName.textContent = appState.senderName || "";
+        displaySenderDate.textContent = appState.senderDate || "";
+
+        docDateInput.value = appState.docDate || "";
+        meetingNoInput.value = appState.meetingNo || "";
+        senderNameInput.value = appState.senderName || "";
+        senderDateInput.value = appState.senderDate || "";
+
+        const currentRecipients = getRecipientsList();
+
+        tbody.innerHTML = currentRecipients.map(person => {
+          const rec = appState.records[person.id] || {};
+          const sigHtml = rec.signatureDataUrl
+            ? `<img src="${rec.signatureDataUrl}" alt="ลายเซ็น ${escapeHtml(person.firstName)}" class="sig-img">`
+            : `<span class="sig-placeholder">คลิกเพื่อเซ็นชื่อ</span>`;
+
+          return `
+            <tr class="recipient-row" data-id="${person.id}">
+              <td class="cell-no">${person.id}</td>
+              <td class="cell-name" title="คลิกเพื่อลงลายมือชื่อของ ${escapeHtml(person.firstName)} ${escapeHtml(person.lastName)}">
+                <div class="cell-name-grid">
+                  <span class="person-first">${escapeHtml(person.firstName)}</span>
+                  <span class="person-last">${escapeHtml(person.lastName)}</span>
+                </div>
+              </td>
+              <td class="cell-pos">${escapeHtml(person.position)}</td>
+              <td class="cell-sig" title="คลิกเพื่อลงลายมือชื่อ">${sigHtml}</td>
+              <td class="cell-date" title="คลิกเพื่อแก้ไขวันที่">${escapeHtml(rec.date || "")}</td>
+              <td class="cell-note" title="คลิกเพื่อแก้ไขหมายเหตุ">${escapeHtml(rec.note || "")}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // Setup high-DPI signature canvas
+      function resizeCanvas(existingDataUrl) {
+        const rect = sigPadContainer.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        signatureCanvas.width = rect.width * dpr;
+        signatureCanvas.height = rect.height * dpr;
+        ctx = signatureCanvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = "#0f172a";
+
+        if (existingDataUrl) {
+          const img = new Image();
+          img.onload = function() {
+            ctx.drawImage(img, 0, 0, rect.width, rect.height);
+          };
+          img.src = existingDataUrl;
+          hasDrawnStroke = true;
+        } else {
+          hasDrawnStroke = false;
+        }
+      }
+
+      function clearSignaturePad() {
+        if (!ctx) return;
+        const rect = sigPadContainer.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        hasDrawnStroke = false;
+        sigErrorMsg.classList.remove("visible");
+      }
+
+      function getPointerPos(evt) {
+        const rect = signatureCanvas.getBoundingClientRect();
+        const clientX = evt.touches && evt.touches.length ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches && evt.touches.length ? evt.touches[0].clientY : evt.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function startDraw(evt) {
+        evt.preventDefault();
+        if (!ctx) return;
+        isDrawing = true;
+        hasDrawnStroke = true;
+        sigPadContainer.classList.add("active-draw");
+        sigErrorMsg.classList.remove("visible");
+        const pos = getPointerPos(evt);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+        // Draw a tiny dot for single tap
+        ctx.lineTo(pos.x + 0.1, pos.y + 0.1);
+        ctx.stroke();
+      }
+
+      function moveDraw(evt) {
+        if (!isDrawing || !ctx) return;
+        evt.preventDefault();
+        const pos = getPointerPos(evt);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }
+
+      function endDraw(evt) {
+        if (!isDrawing) return;
+        evt.preventDefault();
+        isDrawing = false;
+        sigPadContainer.classList.remove("active-draw");
+      }
+
+      // Mouse & Touch bindings for Signature Canvas
+      signatureCanvas.addEventListener("mousedown", startDraw);
+      signatureCanvas.addEventListener("mousemove", moveDraw);
+      window.addEventListener("mouseup", endDraw);
+
+      signatureCanvas.addEventListener("touchstart", startDraw, { passive: false });
+      signatureCanvas.addEventListener("touchmove", moveDraw, { passive: false });
+      window.addEventListener("touchend", endDraw, { passive: false });
+
+      function openSignatureModal(personId) {
+        const currentRecipients = getRecipientsList();
+        const person = currentRecipients.find(p => p.id === Number(personId));
+        if (!person) return;
+
+        activeRecipientId = person.id;
+        const existing = appState.records[person.id] || {};
+
+        modalPersonInfo.textContent = `ลำดับที่ ${person.id}: ${person.firstName} ${person.lastName} (${person.position})`;
+        sigDateInput.value = existing.date || getDefaultShortThaiDate();
+        sigNoteInput.value = existing.note || "";
+        sigErrorMsg.classList.remove("visible");
+
+        removeExistingSigBtn.style.display = existing.signatureDataUrl ? "inline-flex" : "none";
+
+        signatureModal.classList.add("open");
+        requestAnimationFrame(() => {
+          resizeCanvas(existing.signatureDataUrl || null);
+        });
+      }
+
+      function closeSignatureModal() {
+        signatureModal.classList.remove("open");
+        activeRecipientId = null;
+      }
+
+      function saveCurrentSignature() {
+        if (!activeRecipientId) return;
+        if (!hasDrawnStroke) {
+          sigErrorMsg.classList.add("visible");
+          return;
+        }
+
+        const dataUrl = signatureCanvas.toDataURL("image/png");
+        const recordEntry = {
+          signatureDataUrl: dataUrl,
+          date: sigDateInput.value.trim(),
+          note: sigNoteInput.value.trim()
+        };
+        appState.records[activeRecipientId] = recordEntry;
+
+        persistState(false, {
+          docDate: appState.docDate,
+          meetingNo: appState.meetingNo,
+          senderName: appState.senderName,
+          senderDate: appState.senderDate,
+          records: { [activeRecipientId]: recordEntry }
+        });
+        renderDocument();
+        closeSignatureModal();
+      }
+
+      function deleteCurrentSignature() {
+        if (!activeRecipientId) return;
+        const removedId = activeRecipientId;
+        delete appState.records[removedId];
+        persistState(false, {
+          records: { [removedId]: null }
+        });
+        renderDocument();
+        closeSignatureModal();
+      }
+
+      // Table Row Click Delegation
+      tbody.addEventListener("click", function(e) {
+        const row = e.target.closest(".recipient-row");
+        if (!row) return;
+        openSignatureModal(row.getAttribute("data-id"));
+      });
+
+      // Modal Buttons
+      document.getElementById("closeModalBtn").addEventListener("click", closeSignatureModal);
+      document.getElementById("cancelModalBtn").addEventListener("click", closeSignatureModal);
+      document.getElementById("clearCanvasBtn").addEventListener("click", clearSignaturePad);
+      document.getElementById("saveSignatureBtn").addEventListener("click", saveCurrentSignature);
+      removeExistingSigBtn.addEventListener("click", deleteCurrentSignature);
+
+      signatureModal.addEventListener("click", function(e) {
+        if (e.target === signatureModal) closeSignatureModal();
+      });
+
+      // Mode Switching (Recipient vs Admin)
+      modeSignBtn.addEventListener("click", function() {
+        modeSignBtn.classList.add("active");
+        modeSignBtn.setAttribute("aria-selected", "true");
+        modeAdminBtn.classList.remove("active");
+        modeAdminBtn.setAttribute("aria-selected", "false");
+        adminPanel.classList.remove("visible");
+      });
+
+      modeAdminBtn.addEventListener("click", function() {
+        modeAdminBtn.classList.add("active");
+        modeAdminBtn.setAttribute("aria-selected", "true");
+        modeSignBtn.classList.remove("active");
+        modeSignBtn.setAttribute("aria-selected", "false");
+        adminPanel.classList.add("visible");
+      });
+
+      // Live Admin Metadata Editing
+      docDateInput.addEventListener("input", function() {
+        appState.docDate = docDateInput.value;
+        displayDocDate.textContent = appState.docDate;
+        persistState();
+      });
+
+      meetingNoInput.addEventListener("input", function() {
+        appState.meetingNo = meetingNoInput.value;
+        displayMeetingNo.textContent = appState.meetingNo;
+        persistState();
+      });
+
+      senderNameInput.addEventListener("input", function() {
+        appState.senderName = senderNameInput.value;
+        displaySenderName.textContent = appState.senderName;
+        persistState();
+      });
+
+      senderDateInput.addEventListener("input", function() {
+        appState.senderDate = senderDateInput.value;
+        displaySenderDate.textContent = appState.senderDate;
+        persistState();
+      });
+
+      // Footer Sender Modal
+      const senderModal = document.getElementById("senderModal");
+      const modalSenderName = document.getElementById("modalSenderName");
+      const modalSenderDate = document.getElementById("modalSenderDate");
+
+      document.getElementById("docFooterTrigger").addEventListener("click", function() {
+        modalSenderName.value = appState.senderName || "";
+        modalSenderDate.value = appState.senderDate || getDefaultShortThaiDate();
+        senderModal.classList.add("open");
+      });
+
+      function closeSenderModal() {
+        senderModal.classList.remove("open");
+      }
+
+      document.getElementById("closeSenderModalBtn").addEventListener("click", closeSenderModal);
+      document.getElementById("cancelSenderModalBtn").addEventListener("click", closeSenderModal);
+      document.getElementById("saveSenderModalBtn").addEventListener("click", function() {
+        appState.senderName = modalSenderName.value.trim();
+        appState.senderDate = modalSenderDate.value.trim();
+        persistState();
+        renderDocument();
+        closeSenderModal();
+      });
+
+      // Clear All Signatures Modal
+      const confirmClearModal = document.getElementById("confirmClearModal");
+      document.getElementById("clearAllSignaturesBtn").addEventListener("click", function() {
+        confirmClearModal.classList.add("open");
+      });
+
+      function closeConfirmClear() {
+        confirmClearModal.classList.remove("open");
+      }
+
+      document.getElementById("closeConfirmClearBtn").addEventListener("click", closeConfirmClear);
+      document.getElementById("cancelConfirmClearBtn").addEventListener("click", closeConfirmClear);
+      document.getElementById("confirmClearAllBtn").addEventListener("click", function() {
+        appState.records = {};
+        appState.clearedAt = Date.now();
+        persistState(false, {
+          clearAll: true,
+          state: {
+            docDate: appState.docDate,
+            meetingNo: appState.meetingNo,
+            senderName: appState.senderName,
+            senderDate: appState.senderDate,
+            recipients: appState.recipients,
+            records: {},
+            clearedAt: appState.clearedAt
+          }
+        });
+        renderDocument();
+        closeConfirmClear();
+      });
+
+      // Admin PDF Download & Print Functions
+      const fmDocumentSheet = document.getElementById("fmDocumentSheet");
+      const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+
+      downloadPdfBtn.addEventListener("click", function() {
+        fmDocumentSheet.classList.add("exporting-pdf");
+        const originalText = downloadPdfBtn.textContent;
+        downloadPdfBtn.textContent = "กำลังสร้างไฟล์ PDF...";
+        downloadPdfBtn.disabled = true;
+
+        if (typeof window.html2pdf === "function") {
+          const opt = {
+            margin:       [4, 4, 4, 4],
+            filename:     "FM18-1_ใบนำส่งรายงานการประชุมทบทวนของฝ่ายบริหาร.pdf",
+            image:        { type: "jpeg", quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
+            jsPDF:        { unit: "mm", format: "a4", orientation: "portrait" }
+          };
+
+          window.html2pdf().set(opt).from(fmDocumentSheet).save().then(function() {
+            fmDocumentSheet.classList.remove("exporting-pdf");
+            downloadPdfBtn.textContent = originalText;
+            downloadPdfBtn.disabled = false;
+          }).catch(function() {
+            fmDocumentSheet.classList.remove("exporting-pdf");
+            downloadPdfBtn.textContent = originalText;
+            downloadPdfBtn.disabled = false;
+            window.print();
+          });
+        } else {
+          fmDocumentSheet.classList.remove("exporting-pdf");
+          downloadPdfBtn.textContent = originalText;
+          downloadPdfBtn.disabled = false;
+          window.print();
+        }
+      });
+
+      document.getElementById("printDocBtn").addEventListener("click", function() {
+        window.print();
+      });
+
+      // 1. Recipient Management Modal Logic (Edit recipients for next meeting)
+      const manageRecipientsModal = document.getElementById("manageRecipientsModal");
+      const manageRecipientsTbody = document.getElementById("manageRecipientsTbody");
+      const clearSigsOnSaveRecipients = document.getElementById("clearSigsOnSaveRecipients");
+      let draftRecipients = [];
+
+      function renderManageRecipientsTable() {
+        manageRecipientsTbody.innerHTML = draftRecipients.map((item, idx) => `
+          <tr data-idx="${idx}">
+            <td style="text-align: center; font-weight: 600;">${idx + 1}</td>
+            <td>
+              <input type="text" class="mgr-input mgr-first" data-idx="${idx}" value="${escapeHtml(item.firstName)}" placeholder="เช่น คุณประเทพ">
+            </td>
+            <td>
+              <input type="text" class="mgr-input mgr-last" data-idx="${idx}" value="${escapeHtml(item.lastName)}" placeholder="นามสกุล">
+            </td>
+            <td>
+              <input type="text" class="mgr-input mgr-pos" data-idx="${idx}" value="${escapeHtml(item.position)}" placeholder="เช่น ตำแหน่ง ผอ. ฝ่ายผลิต">
+            </td>
+            <td style="text-align: center;">
+              <button type="button" class="icon-btn-del" data-del-idx="${idx}" title="ลบรายชื่อนี้">ลบ</button>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      function syncDraftFromInputs() {
+        const rows = manageRecipientsTbody.querySelectorAll("tr");
+        rows.forEach((tr, i) => {
+          if (!draftRecipients[i]) return;
+          const f = tr.querySelector(".mgr-first");
+          const l = tr.querySelector(".mgr-last");
+          const p = tr.querySelector(".mgr-pos");
+          if (f) draftRecipients[i].firstName = f.value.trim();
+          if (l) draftRecipients[i].lastName = l.value.trim();
+          if (p) draftRecipients[i].position = p.value.trim();
+        });
+      }
+
+      document.getElementById("openManageRecipientsBtn").addEventListener("click", function() {
+        draftRecipients = cloneRecipients(getRecipientsList());
+        clearSigsOnSaveRecipients.checked = false;
+        renderManageRecipientsTable();
+        manageRecipientsModal.classList.add("open");
+      });
+
+      function closeManageRecipientsModal() {
+        manageRecipientsModal.classList.remove("open");
+      }
+
+      document.getElementById("closeManageRecipientsBtn").addEventListener("click", closeManageRecipientsModal);
+      document.getElementById("cancelManageRecipientsBtn").addEventListener("click", closeManageRecipientsModal);
+
+      document.getElementById("addRecipientRowBtn").addEventListener("click", function() {
+        syncDraftFromInputs();
+        draftRecipients.push({
+          id: draftRecipients.length + 1,
+          firstName: "คุณ",
+          lastName: "",
+          position: "ตำแหน่ง "
+        });
+        renderManageRecipientsTable();
+        const container = manageRecipientsTbody.closest(".recipient-manager-list");
+        if (container) container.scrollTop = container.scrollHeight;
+      });
+
+      document.getElementById("resetDefaultRecipientsBtn").addEventListener("click", function() {
+        draftRecipients = cloneRecipients(INITIAL_RECIPIENTS);
+        renderManageRecipientsTable();
+      });
+
+      manageRecipientsTbody.addEventListener("click", function(e) {
+        const delBtn = e.target.closest("[data-del-idx]");
+        if (!delBtn) return;
+        syncDraftFromInputs();
+        const idx = Number(delBtn.getAttribute("data-del-idx"));
+        if (draftRecipients.length <= 1) return;
+        draftRecipients.splice(idx, 1);
+        draftRecipients = cloneRecipients(draftRecipients);
+        renderManageRecipientsTable();
+      });
+
+      document.getElementById("saveManageRecipientsBtn").addEventListener("click", function() {
+        syncDraftFromInputs();
+        const cleaned = draftRecipients.filter(r => r.firstName || r.lastName || r.position);
+        appState.recipients = cloneRecipients(cleaned.length ? cleaned : INITIAL_RECIPIENTS);
+        if (clearSigsOnSaveRecipients.checked) {
+          appState.records = {};
+          appState.clearedAt = Date.now();
+        }
+        persistState();
+        renderDocument();
+        closeManageRecipientsModal();
+      });
+
+      // 2. Recipient-Only Link & Preview Mode Logic (Hides Admin Mode)
+      const copyRecipientLinkBtn = document.getElementById("copyRecipientLinkBtn");
+      const recipientShareLinkInput = document.getElementById("recipientShareLinkInput");
+      const previewRecipientViewBtn = document.getElementById("previewRecipientViewBtn");
+
+      copyRecipientLinkBtn.addEventListener("click", function() {
+        updateShareLinkAndCloudUi();
+        const urlToCopy = recipientShareLinkInput.value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(urlToCopy).catch(() => {});
+        } else {
+          recipientShareLinkInput.select();
+          document.execCommand("copy");
+        }
+        const orig = copyRecipientLinkBtn.textContent;
+        copyRecipientLinkBtn.textContent = "คัดลอกแล้ว!";
+        copyRecipientLinkBtn.classList.add("btn-success");
+        setTimeout(() => {
+          copyRecipientLinkBtn.textContent = orig;
+          copyRecipientLinkBtn.classList.remove("btn-success");
+        }, 1800);
+      });
+
+      previewRecipientViewBtn.addEventListener("click", function() {
+        document.body.classList.add("recipient-locked-mode");
+        adminPanel.classList.remove("visible");
+        // Show small helper button in topSyncStatus to return to Admin during preview if not locked by URL
+        if (!isRecipientUrlMode && !document.getElementById("exitRecipientPreviewBtn")) {
+          const exitBtn = document.createElement("button");
+          exitBtn.type = "button";
+          exitBtn.id = "exitRecipientPreviewBtn";
+          exitBtn.className = "btn btn-secondary btn-sm";
+          exitBtn.textContent = "กลับสู่หน้าแอดมิน";
+          exitBtn.addEventListener("click", function() {
+            document.body.classList.remove("recipient-locked-mode");
+            adminPanel.classList.add("visible");
+            modeAdminBtn.classList.add("active");
+            modeSignBtn.classList.remove("active");
+            exitBtn.remove();
+          });
+          document.getElementById("topSyncStatus").appendChild(exitBtn);
+        }
+      });
+
+      // 3. Google Sheets Web App Shared Sync Modal Logic
+      const githubConfigModal = document.getElementById("githubConfigModal");
+      const gasUrlInput = document.getElementById("gasUrlInput");
+      const ghConfigStatusMsg = document.getElementById("ghConfigStatusMsg");
+
+      document.getElementById("openGithubConfigBtn").addEventListener("click", function() {
+        gasUrlInput.value = cloudConfig.webAppUrl || DEFAULT_GAS_WEBAPP_URL;
+        ghConfigStatusMsg.classList.remove("visible");
+        githubConfigModal.classList.add("open");
+      });
+
+      function closeGithubConfigModal() {
+        githubConfigModal.classList.remove("open");
+      }
+
+      document.getElementById("closeGithubConfigBtn").addEventListener("click", closeGithubConfigModal);
+      document.getElementById("cancelGithubConfigBtn").addEventListener("click", closeGithubConfigModal);
+
+      document.getElementById("resetDefaultGasUrlBtn").addEventListener("click", function() {
+        gasUrlInput.value = DEFAULT_GAS_WEBAPP_URL;
+        ghConfigStatusMsg.classList.remove("visible");
+      });
+
+      document.getElementById("saveGithubConfigBtn").addEventListener("click", async function() {
+        const enteredUrl = gasUrlInput.value.trim();
+
+        if (!enteredUrl || !enteredUrl.startsWith("https://script.google.com/")) {
+          ghConfigStatusMsg.textContent = "กรุณาระบุ URL ของ Google Apps Script Web App ที่ถูกต้อง";
+          ghConfigStatusMsg.classList.add("visible");
+          return;
+        }
+
+        cloudConfig.webAppUrl = enteredUrl;
+        persistCloudConfig();
+
+        const saveBtn = document.getElementById("saveGithubConfigBtn");
+        const origText = saveBtn.textContent;
+        saveBtn.textContent = "กำลังซิงค์ข้อมูล...";
+        saveBtn.disabled = true;
+        ghConfigStatusMsg.classList.remove("visible");
+
+        await pushStateToCloud();
+        await pullStateFromCloud(false);
+
+        saveBtn.textContent = origText;
+        saveBtn.disabled = false;
+
+        startCloudAutoSync();
+        updateShareLinkAndCloudUi();
+        closeGithubConfigModal();
+      });
+
+      document.getElementById("syncNowBtn").addEventListener("click", function() {
+        pullStateFromCloud(false);
+      });
+
+      // Initial render & sync setup
+      renderDocument();
+      updateShareLinkAndCloudUi();
+      startCloudAutoSync();
+    })();
+  </script>
+</body>
+</html>
