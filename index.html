@@ -610,7 +610,8 @@
       object-fit: contain;
       display: block;
       margin: 0 auto;
-      filter: brightness(0) saturate(100%) invert(9%) sepia(99%) saturate(7044%) hue-rotate(243deg) brightness(78%) contrast(116%);
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: high-quality;
     }
 
     .sig-placeholder {
@@ -1630,17 +1631,138 @@
         }).join("");
       }
 
-      // Setup high-DPI signature canvas
+      // Setup high-DPI signature canvas (minimum 3x supersampling for crisp PDF output)
+      let activeCanvasScale = 3;
+      let lastPointerPos = null;
+
+      function recolorSignatureToNavy(dataUrl, callback) {
+        if (!dataUrl) {
+          callback(null);
+          return;
+        }
+        const img = new Image();
+        img.onload = function() {
+          const off = document.createElement("canvas");
+          off.width = img.naturalWidth || img.width || 600;
+          off.height = img.naturalHeight || img.height || 240;
+          const octx = off.getContext("2d");
+          octx.drawImage(img, 0, 0);
+          try {
+            const imgData = octx.getImageData(0, 0, off.width, off.height);
+            const d = imgData.data;
+            let changed = false;
+            for (let i = 0; i < d.length; i += 4) {
+              const a = d[i + 3];
+              if (a > 12) {
+                // Set RGB directly to #000099 (0, 0, 153) while preserving smooth alpha anti-aliasing
+                if (d[i] !== 0 || d[i + 1] !== 0 || d[i + 2] !== 153) {
+                  d[i] = 0;
+                  d[i + 1] = 0;
+                  d[i + 2] = 153;
+                  changed = true;
+                }
+              }
+            }
+            if (changed) {
+              octx.putImageData(imgData, 0, 0);
+              callback(off.toDataURL("image/png"));
+              return;
+            }
+          } catch (e) {}
+          callback(dataUrl);
+        };
+        img.onerror = function() {
+          callback(dataUrl);
+        };
+        img.src = dataUrl;
+      }
+
+      function normalizeExistingRecordsToNavy() {
+        const ids = Object.keys(appState.records || {});
+        ids.forEach(id => {
+          const rec = appState.records[id];
+          if (rec && rec.signatureDataUrl && !rec._navyNormalized) {
+            recolorSignatureToNavy(rec.signatureDataUrl, function(newUrl) {
+              if (newUrl) {
+                rec.signatureDataUrl = newUrl;
+                rec._navyNormalized = true;
+                renderDocument();
+              }
+            });
+          }
+        });
+      }
+
+      function getCroppedHighResSignatureDataUrl() {
+        // Trim extra whitespace around the signature so it fills the table cell height crisply,
+        // while keeping horizontal padding so short signatures don't stretch too wide.
+        const w = signatureCanvas.width;
+        const h = signatureCanvas.height;
+        const rawCtx = signatureCanvas.getContext("2d");
+        const imgData = rawCtx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+
+        let minX = w, minY = h, maxX = 0, maxY = 0;
+        let found = false;
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const alpha = data[(y * w + x) * 4 + 3];
+            if (alpha > 15) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+              found = true;
+            }
+          }
+        }
+
+        if (!found) {
+          return signatureCanvas.toDataURL("image/png");
+        }
+
+        const padY = Math.round(10 * activeCanvasScale);
+        const padX = Math.round(24 * activeCanvasScale);
+        const cropY1 = Math.max(0, minY - padY);
+        const cropY2 = Math.min(h, maxY + padY);
+        const cropX1 = Math.max(0, minX - padX);
+        const cropX2 = Math.min(w, maxX + padX);
+
+        const cropW = Math.max(1, cropX2 - cropX1);
+        const cropH = Math.max(1, cropY2 - cropY1);
+
+        // Ensure minimum aspect ratio box so a narrow signature stays nicely proportioned in the cell
+        const minTargetW = Math.round(cropH * 2.4);
+        const finalW = Math.max(cropW, minTargetW);
+        const finalH = cropH;
+
+        const outCanvas = document.createElement("canvas");
+        outCanvas.width = finalW;
+        outCanvas.height = finalH;
+        const outCtx = outCanvas.getContext("2d");
+        outCtx.imageSmoothingEnabled = true;
+        outCtx.imageSmoothingQuality = "high";
+
+        const offsetX = Math.round((finalW - cropW) / 2);
+        outCtx.drawImage(signatureCanvas, cropX1, cropY1, cropW, cropH, offsetX, 0, cropW, cropH);
+
+        return outCanvas.toDataURL("image/png");
+      }
+
       function resizeCanvas(existingDataUrl) {
         const rect = sigPadContainer.getBoundingClientRect();
-        const dpr = window.devicePixelRatio || 1;
-        signatureCanvas.width = rect.width * dpr;
-        signatureCanvas.height = rect.height * dpr;
+        // Force at least 3x resolution so downscaling into the table & PDF is super sharp
+        activeCanvasScale = Math.max(window.devicePixelRatio || 1, 3);
+        signatureCanvas.width = Math.round(rect.width * activeCanvasScale);
+        signatureCanvas.height = Math.round(rect.height * activeCanvasScale);
         ctx = signatureCanvas.getContext("2d");
-        ctx.scale(dpr, dpr);
+        ctx.scale(activeCanvasScale, activeCanvasScale);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 3.2;
         ctx.strokeStyle = "#000099";
 
         if (existingDataUrl) {
@@ -1681,6 +1803,7 @@
         sigPadContainer.classList.add("active-draw");
         sigErrorMsg.classList.remove("visible");
         const pos = getPointerPos(evt);
+        lastPointerPos = pos;
         ctx.beginPath();
         ctx.moveTo(pos.x, pos.y);
         // Draw a tiny dot for single tap
@@ -1692,14 +1815,29 @@
         if (!isDrawing || !ctx) return;
         evt.preventDefault();
         const pos = getPointerPos(evt);
-        ctx.lineTo(pos.x, pos.y);
-        ctx.stroke();
+        if (lastPointerPos) {
+          const midX = (lastPointerPos.x + pos.x) / 2;
+          const midY = (lastPointerPos.y + pos.y) / 2;
+          ctx.quadraticCurveTo(lastPointerPos.x, lastPointerPos.y, midX, midY);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(midX, midY);
+        } else {
+          ctx.lineTo(pos.x, pos.y);
+          ctx.stroke();
+        }
+        lastPointerPos = pos;
       }
 
       function endDraw(evt) {
         if (!isDrawing) return;
         evt.preventDefault();
+        if (lastPointerPos && ctx) {
+          ctx.lineTo(lastPointerPos.x, lastPointerPos.y);
+          ctx.stroke();
+        }
         isDrawing = false;
+        lastPointerPos = null;
         sigPadContainer.classList.remove("active-draw");
       }
 
@@ -1745,11 +1883,12 @@
           return;
         }
 
-        const dataUrl = signatureCanvas.toDataURL("image/png");
+        const dataUrl = getCroppedHighResSignatureDataUrl();
         const recordEntry = {
           signatureDataUrl: dataUrl,
           date: sigDateInput.value.trim(),
-          note: sigNoteInput.value.trim()
+          note: sigNoteInput.value.trim(),
+          _navyNormalized: true
         };
         appState.records[activeRecipientId] = recordEntry;
 
@@ -1905,8 +2044,8 @@
           const opt = {
             margin:       [4, 4, 4, 4],
             filename:     "FM18-1_ใบนำส่งรายงานการประชุมทบทวนของฝ่ายบริหาร.pdf",
-            image:        { type: "jpeg", quality: 0.98 },
-            html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
+            image:        { type: "png", quality: 1.0 },
+            html2canvas:  { scale: 3.5, useCORS: true, scrollY: 0, backgroundColor: "#ffffff" },
             jsPDF:        { unit: "mm", format: "a4", orientation: "portrait" }
           };
 
