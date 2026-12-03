@@ -1495,27 +1495,35 @@
         if (remoteState.records && typeof remoteState.records === "object") {
           const remoteClearedAt = Number(remoteState.clearedAt || 0);
           const localClearedAt = Number(appState.clearedAt || 0);
-          if (Object.keys(remoteState.records).length === 0 && remoteClearedAt > localClearedAt) {
-            appState.records = {};
-            appState.clearedAt = remoteClearedAt;
-          } else {
-            // Merge remote signatures with local signatures while honoring explicit deletions (_deleted: true)
-            const merged = Object.assign({}, appState.records);
-            Object.keys(remoteState.records).forEach(k => {
-              const rItem = remoteState.records[k];
-              const lItem = merged[k];
-              if (!rItem || rItem._deleted) {
-                if (!lItem || (Number(rItem && rItem.updatedAt || 0) >= Number(lItem.updatedAt || 0))) {
-                  delete merged[k];
-                }
-              } else {
-                if (!lItem || (Number(rItem.updatedAt || 1) >= Number(lItem.updatedAt || 0))) {
-                  merged[k] = rItem;
-                }
+          const merged = Object.assign({}, appState.records);
+
+          // If admin triggered a clearAll more recently than our last clear, only remove records older than remoteClearedAt
+          if (remoteClearedAt > localClearedAt) {
+            Object.keys(merged).forEach(k => {
+              const item = merged[k];
+              const itemTime = Number(item && item.updatedAt || 0);
+              if (itemTime <= remoteClearedAt) {
+                delete merged[k];
               }
             });
-            appState.records = merged;
+            appState.clearedAt = remoteClearedAt;
           }
+
+          // Merge remote signatures with local signatures while honoring explicit deletions (_deleted: true)
+          Object.keys(remoteState.records).forEach(k => {
+            const rItem = remoteState.records[k];
+            const lItem = merged[k];
+            if (!rItem || rItem._deleted) {
+              if (!lItem || (Number(rItem && rItem.updatedAt || 0) >= Number(lItem.updatedAt || 0))) {
+                delete merged[k];
+              }
+            } else {
+              if (!lItem || (Number(rItem.updatedAt || 1) >= Number(lItem.updatedAt || 0))) {
+                merged[k] = rItem;
+              }
+            }
+          });
+          appState.records = merged;
         }
         persistState(true);
         renderDocument();
@@ -1681,8 +1689,8 @@
         }).join("");
       }
 
-      // Setup high-DPI signature canvas (minimum 3x supersampling for crisp PDF output)
-      let activeCanvasScale = 3;
+      // Setup high-DPI signature canvas (2x supersampling for crisp PDF output & compact payload)
+      let activeCanvasScale = 2;
       let lastPointerPos = null;
 
       function recolorSignatureToNavy(dataUrl, callback) {
@@ -1783,9 +1791,18 @@
         const cropH = Math.max(1, cropY2 - cropY1);
 
         // Ensure minimum aspect ratio box so a narrow signature stays nicely proportioned in the cell
-        const minTargetW = Math.round(cropH * 2.4);
-        const finalW = Math.max(cropW, minTargetW);
-        const finalH = cropH;
+        const minTargetW = Math.round(cropH * 2.2);
+        const rawW = Math.max(cropW, minTargetW);
+        const rawH = cropH;
+
+        // Cap output height to 110px (4.4x the 25px table cell height) so it remains razor-sharp in PDF
+        // while keeping the Base64 string compact (~2-4 KB) so Google Sheets / Apps Script never hits payload limits.
+        const maxOutH = 110;
+        const downscale = rawH > maxOutH ? (maxOutH / rawH) : 1;
+        const finalW = Math.max(1, Math.round(rawW * downscale));
+        const finalH = Math.max(1, Math.round(rawH * downscale));
+        const drawW = Math.max(1, Math.round(cropW * downscale));
+        const drawH = Math.max(1, Math.round(cropH * downscale));
 
         const outCanvas = document.createElement("canvas");
         outCanvas.width = finalW;
@@ -1794,16 +1811,16 @@
         outCtx.imageSmoothingEnabled = true;
         outCtx.imageSmoothingQuality = "high";
 
-        const offsetX = Math.round((finalW - cropW) / 2);
-        outCtx.drawImage(signatureCanvas, cropX1, cropY1, cropW, cropH, offsetX, 0, cropW, cropH);
+        const offsetX = Math.round((finalW - drawW) / 2);
+        outCtx.drawImage(signatureCanvas, cropX1, cropY1, cropW, cropH, offsetX, 0, drawW, drawH);
 
         return outCanvas.toDataURL("image/png");
       }
 
       function resizeCanvas(existingDataUrl) {
         const rect = sigPadContainer.getBoundingClientRect();
-        // Force at least 3x resolution so downscaling into the table & PDF is super sharp
-        activeCanvasScale = Math.max(window.devicePixelRatio || 1, 3);
+        // Use 2x resolution for smooth drawing and compact network sync
+        activeCanvasScale = 2;
         signatureCanvas.width = Math.round(rect.width * activeCanvasScale);
         signatureCanvas.height = Math.round(rect.height * activeCanvasScale);
         ctx = signatureCanvas.getContext("2d");
@@ -1957,6 +1974,7 @@
           meetingNo: appState.meetingNo,
           senderName: appState.senderName,
           senderDate: appState.senderDate,
+          recipients: appState.recipients,
           records: { [activeRecipientId]: recordEntry }
         });
         renderDocument();
