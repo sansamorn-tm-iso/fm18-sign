@@ -633,6 +633,21 @@
       opacity: 1;
     }
 
+    /* Locked Signed Row in Recipient Mode (Cannot Delete/Overwrite Existing Signature) */
+    body:not(.admin-unlocked-mode) .recipient-row.signed-locked .cell-name,
+    body:not(.admin-unlocked-mode) .recipient-row.signed-locked .cell-sig,
+    body:not(.admin-unlocked-mode) .recipient-row.signed-locked .cell-date,
+    body:not(.admin-unlocked-mode) .recipient-row.signed-locked .cell-note {
+      cursor: default;
+    }
+
+    body:not(.admin-unlocked-mode) .recipient-row.signed-locked:hover .cell-name,
+    body:not(.admin-unlocked-mode) .recipient-row.signed-locked:hover .cell-sig,
+    body:not(.admin-unlocked-mode) .recipient-row.signed-locked:hover .cell-date,
+    body:not(.admin-unlocked-mode) .recipient-row.signed-locked:hover .cell-note {
+      background-color: transparent;
+    }
+
     /* Bottom Sender Line */
     .doc-footer {
       margin-top: 28px;
@@ -1337,6 +1352,8 @@
       };
 
       let syncPollTimer = null;
+      let isPushingState = false;
+      let lastLocalSaveTime = 0;
 
       // Best-effort local storage load
       try {
@@ -1422,6 +1439,10 @@
 
       async function pullStateFromCloud(silent) {
         if (!isCloudConfigured()) return false;
+        // Skip background polling while a signature is actively being uploaded or within 8 seconds of a local save
+        if (silent && (isPushingState || (Date.now() - lastLocalSaveTime < 8000))) {
+          return false;
+        }
         const badge = document.getElementById("githubStatusBadge");
         if (!silent && badge) {
           badge.textContent = "กำลังดึงข้อมูลลายเซ็นล่าสุด...";
@@ -1472,10 +1493,28 @@
           appState.recipients = cloneRecipients(remoteState.recipients);
         }
         if (remoteState.records && typeof remoteState.records === "object") {
-          if (Object.keys(remoteState.records).length === 0 && remoteState.clearedAt) {
+          const remoteClearedAt = Number(remoteState.clearedAt || 0);
+          const localClearedAt = Number(appState.clearedAt || 0);
+          if (Object.keys(remoteState.records).length === 0 && remoteClearedAt > localClearedAt) {
             appState.records = {};
+            appState.clearedAt = remoteClearedAt;
           } else {
-            appState.records = Object.assign({}, remoteState.records);
+            // Merge remote signatures with local signatures while honoring explicit deletions (_deleted: true)
+            const merged = Object.assign({}, appState.records);
+            Object.keys(remoteState.records).forEach(k => {
+              const rItem = remoteState.records[k];
+              const lItem = merged[k];
+              if (!rItem || rItem._deleted) {
+                if (!lItem || (Number(rItem && rItem.updatedAt || 0) >= Number(lItem.updatedAt || 0))) {
+                  delete merged[k];
+                }
+              } else {
+                if (!lItem || (Number(rItem.updatedAt || 1) >= Number(lItem.updatedAt || 0))) {
+                  merged[k] = rItem;
+                }
+              }
+            });
+            appState.records = merged;
           }
         }
         persistState(true);
@@ -1484,6 +1523,8 @@
 
       async function pushStateToCloud(customPayload) {
         if (!isCloudConfigured()) return false;
+        isPushingState = true;
+        lastLocalSaveTime = Date.now();
         const badge = document.getElementById("githubStatusBadge");
         if (badge) {
           badge.textContent = "กำลังบันทึกลายเซ็นออนไลน์...";
@@ -1517,9 +1558,12 @@
               }
             } catch (e) {}
           }
+          isPushingState = false;
+          lastLocalSaveTime = Date.now();
           updateShareLinkAndCloudUi();
           return true;
         } catch (err) {
+          isPushingState = false;
           if (badge) {
             badge.textContent = "บันทึกในเครื่องแล้ว (รอซิงค์ออนไลน์)";
             badge.className = "status-pill syncing";
@@ -1609,23 +1653,29 @@
 
         tbody.innerHTML = currentRecipients.map(person => {
           const rec = appState.records[person.id] || {};
-          const sigHtml = rec.signatureDataUrl
+          const isSigned = Boolean(rec.signatureDataUrl && !rec._deleted);
+          const isAdminActive = document.body.classList.contains("admin-unlocked-mode");
+          const sigHtml = isSigned
             ? `<img src="${rec.signatureDataUrl}" alt="ลายเซ็น ${escapeHtml(person.firstName)}" class="sig-img">`
             : `<span class="sig-placeholder">คลิกเพื่อเซ็นชื่อ</span>`;
 
+          const rowTitle = isSigned && !isAdminActive
+            ? `ลงลายมือชื่อเรียบร้อยแล้ว (ไม่สามารถลบหรือแก้ไขซ้ำได้)`
+            : `คลิกเพื่อลงลายมือชื่อของ ${escapeHtml(person.firstName)} ${escapeHtml(person.lastName)}`;
+
           return `
-            <tr class="recipient-row" data-id="${person.id}">
+            <tr class="recipient-row ${isSigned ? "signed-locked" : ""}" data-id="${person.id}">
               <td class="cell-no">${person.id}</td>
-              <td class="cell-name" title="คลิกเพื่อลงลายมือชื่อของ ${escapeHtml(person.firstName)} ${escapeHtml(person.lastName)}">
+              <td class="cell-name" title="${rowTitle}">
                 <div class="cell-name-grid">
                   <span class="person-first">${escapeHtml(person.firstName)}</span>
                   <span class="person-last">${escapeHtml(person.lastName)}</span>
                 </div>
               </td>
               <td class="cell-pos">${escapeHtml(person.position)}</td>
-              <td class="cell-sig" title="คลิกเพื่อลงลายมือชื่อ">${sigHtml}</td>
-              <td class="cell-date" title="คลิกเพื่อแก้ไขวันที่">${escapeHtml(rec.date || "")}</td>
-              <td class="cell-note" title="คลิกเพื่อแก้ไขหมายเหตุ">${escapeHtml(rec.note || "")}</td>
+              <td class="cell-sig" title="${rowTitle}">${sigHtml}</td>
+              <td class="cell-date" title="${rowTitle}">${escapeHtml(isSigned ? (rec.date || "") : "")}</td>
+              <td class="cell-note" title="${rowTitle}">${escapeHtml(isSigned ? (rec.note || "") : "")}</td>
             </tr>
           `;
         }).join("");
@@ -1855,19 +1905,28 @@
         const person = currentRecipients.find(p => p.id === Number(personId));
         if (!person) return;
 
-        activeRecipientId = person.id;
         const existing = appState.records[person.id] || {};
+        const isAlreadySigned = Boolean(existing.signatureDataUrl && !existing._deleted);
+        const isAdminActive = document.body.classList.contains("admin-unlocked-mode");
+
+        // ล็อกไม่ให้ลบหรือเซ็นทับลายเซ็นที่เซ็นไว้ก่อนหน้านี้ในโหมดผู้รับเอกสาร (เฉพาะแอดมินเท่านั้นที่จัดการได้)
+        if (isAlreadySigned && !isAdminActive) {
+          return;
+        }
+
+        activeRecipientId = person.id;
 
         modalPersonInfo.textContent = `ลำดับที่ ${person.id}: ${person.firstName} ${person.lastName} (${person.position})`;
-        sigDateInput.value = existing.date || getDefaultShortThaiDate();
-        sigNoteInput.value = existing.note || "";
+        sigDateInput.value = (isAlreadySigned && existing.date) ? existing.date : getDefaultShortThaiDate();
+        sigNoteInput.value = (isAlreadySigned && existing.note) ? existing.note : "";
         sigErrorMsg.classList.remove("visible");
 
-        removeExistingSigBtn.style.display = existing.signatureDataUrl ? "inline-flex" : "none";
+        // ซ่อนปุ่มลบลายเซ็นสำหรับผู้รับเอกสาร (แสดงเฉพาะในโหมดหน้าแอดมินเท่านั้น)
+        removeExistingSigBtn.style.display = (isAlreadySigned && isAdminActive) ? "inline-flex" : "none";
 
         signatureModal.classList.add("open");
         requestAnimationFrame(() => {
-          resizeCanvas(existing.signatureDataUrl || null);
+          resizeCanvas(isAlreadySigned ? existing.signatureDataUrl : null);
         });
       }
 
@@ -1888,7 +1947,8 @@
           signatureDataUrl: dataUrl,
           date: sigDateInput.value.trim(),
           note: sigNoteInput.value.trim(),
-          _navyNormalized: true
+          _navyNormalized: true,
+          updatedAt: Date.now()
         };
         appState.records[activeRecipientId] = recordEntry;
 
@@ -1908,7 +1968,7 @@
         const removedId = activeRecipientId;
         delete appState.records[removedId];
         persistState(false, {
-          records: { [removedId]: null }
+          records: { [removedId]: { _deleted: true, updatedAt: Date.now() } }
         });
         renderDocument();
         closeSignatureModal();
